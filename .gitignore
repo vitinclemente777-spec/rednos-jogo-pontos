@@ -1,0 +1,13 @@
+# configuração com segredos (nunca subir)
+clube-config.php
+config.php
+*.local.php
+
+# dados do clube (clientes, pedidos, cupons)
+dados/
+dados.json
+*.json.bak
+
+# sistema
+.DS_Store
+Thumbs.db

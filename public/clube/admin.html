@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel do Clube RedNos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#030407;color:#f2f2f2;font-family:Inter,system-ui,sans-serif;display:flex;justify-content:center;padding:18px 14px 40px}
+.cx{width:min(100%,520px)}
+h1{font-size:20px;letter-spacing:.06em;color:#f4d58a;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 6px}
+p{color:#c3c8d1;margin:4px 0;font-size:14px;line-height:1.5}
+.card{background:#0d0f14;border:1px solid rgba(244,213,138,.25);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-size:13px;color:#c3c8d1;margin:10px 0 4px}
+input{width:100%;min-height:44px;border:1px solid rgba(244,213,138,.45);border-radius:10px;background:#151515;color:#fff;font-size:16px;padding:0 12px}
+.lin{display:flex;gap:8px}.lin>*{flex:1}
+button{width:100%;min-height:44px;margin-top:12px;border:0;border-radius:10px;background:linear-gradient(110deg,#d6a33d,#fff1b8,#d6a33d);color:#140d02;font-weight:800;font-size:15px;cursor:pointer}
+.b2{background:#151515;color:#f4d58a;border:1px solid rgba(244,213,138,.55)}
+.res{margin-top:10px;font-size:14px;line-height:1.55;white-space:pre-line}
+.ok{color:#8be28b}.no{color:#ff8a80}
+pre{white-space:pre-wrap;font-size:12px;color:#c3c8d1;margin:8px 0 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="cx">
+  <h1>PAINEL DO CLUBE REDNOS</h1>
+  <p>Só para a loja. Não compartilhe este link nem a senha.</p>
+
+  <form class="card" id="fLogin">
+    <label for="senha">Senha do painel</label>
+    <input id="senha" type="password" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    <div class="res no" id="rLogin"></div>
+  </form>
+
+  <div id="painel" hidden>
+    <form class="card" id="fDar">
+      <h2>Dar pontos</h2>
+      <p>Faça isso depois de confirmar o pagamento no WhatsApp. Cada pedido só ganha pontos uma vez.</p>
+      <label for="dPedido">Número do pedido</label><input id="dPedido" required autocomplete="off">
+      <label for="dCel">Celular do cliente com DDD</label><input id="dCel" type="tel" required autocomplete="off">
+      <label for="dValor">Valor pago (R$)</label><input id="dValor" inputmode="decimal" value="129,99" required>
+      <button type="submit">Dar pontos</button>
+      <div class="res" id="rDar"></div>
+    </form>
+
+    <form class="card" id="fCupom">
+      <h2>Conferir ou usar cupom</h2>
+      <p>Quando o cliente mandar um código TIGRE-, confira aqui e marque como usado ao aplicar o desconto.</p>
+      <label for="cCod">Código do cupom</label><input id="cCod" required autocomplete="off" style="text-transform:uppercase">
+      <div class="lin"><button type="submit" class="b2">Conferir</button><button type="button" id="bUsar">Marcar como usado</button></div>
+      <div class="res" id="rCupom"></div>
+    </form>
+
+    <form class="card" id="fCli">
+      <h2>Ver cliente</h2>
+      <label for="kCel">Celular com DDD</label><input id="kCel" type="tel" required autocomplete="off">
+      <button type="submit" class="b2">Ver pontos e cupons</button>
+      <div class="res" id="rCli"></div>
+    </form>
+
+    <div class="card">
+      <h2>Últimos movimentos</h2>
+      <button type="button" class="b2" id="bResumo">Atualizar</button>
+      <div class="res" id="rResumo"></div>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var API='/api/clube.php',senha='';
+  var $=function(id){return document.getElementById(id)};
+  function api(d){d.senha=senha;return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)})
+    .then(function(r){return r.json()}).catch(function(){return {ok:false,erro:'Sem conexão com o servidor.'}})}
+  function mostra(el,r,txt){el.className='res '+(r.ok?'ok':'no');el.textContent=r.ok?txt(r):r.erro;if(!r.ok&&/senha errada/i.test(r.erro)){senha='';try{sessionStorage.removeItem('rnAdm')}catch(e){};$('painel').hidden=true;$('fLogin').hidden=false}}
+  function entrar(s){senha=s;return api({acao:'admin_entrar'}).then(function(r){
+    if(!r.ok){senha='';$('rLogin').textContent=r.erro;return}
+    try{sessionStorage.setItem('rnAdm',s)}catch(e){}
+    $('fLogin').hidden=true;$('painel').hidden=false;resumo();
+  })}
+  $('fLogin').addEventListener('submit',function(e){e.preventDefault();entrar($('senha').value)});
+  $('fDar').addEventListener('submit',function(e){e.preventDefault();
+    api({acao:'admin_dar',pedido:$('dPedido').value,celular:$('dCel').value,valor:$('dValor').value}).then(function(r){
+      mostra($('rDar'),r,function(r){return '+'+r.pontos+' pontos dados. Saldo do cliente agora: '+r.saldo+' pontos.'});
+      if(r.ok){$('dPedido').value='';$('dCel').value='';resumo()}
+    })});
+  function cupom(usar){var c=$('cCod').value.trim();if(!c)return;
+    if(usar&&!confirm('Marcar o cupom '+c.toUpperCase()+' como usado?'))return;
+    api({acao:'admin_cupom',codigo:c,usar:usar?1:0}).then(function(r){
+      mostra($('rCupom'),r,function(r){return r.codigo+'\n'+r.premio+'\nCliente: '+r.celular+'\nVence: '+r.vence+'\nSituação: '+r.situacao});
+      if(r.ok&&usar)resumo();
+    })}
+  $('fCupom').addEventListener('submit',function(e){e.preventDefault();cupom(false)});
+  $('bUsar').addEventListener('click',function(){cupom(true)});
+  $('fCli').addEventListener('submit',function(e){e.preventDefault();
+    api({acao:'admin_cliente',celular:$('kCel').value}).then(function(r){
+      mostra($('rCli'),r,function(r){
+        return 'Saldo: '+r.saldo+' pontos\n\nPedidos:\n'+r.pedidos.map(function(p){return '· '+p.pedido+': '+p.pontos+' pts em '+p.data+' (vencem '+p.vence+')'}).join('\n')+
+          '\n\nCupons:\n'+(r.cupons.length?r.cupons.map(function(c){return '· '+c.codigo+': '+c.premio+', '+c.situacao+', vence '+c.vence}).join('\n'):'nenhum');
+      });
+    })});
+  function resumo(){api({acao:'admin_resumo'}).then(function(r){
+    mostra($('rResumo'),r,function(r){return r.clientes+' clientes no clube · '+r.cupons_validos+' cupons válidos\n\n'+(r.linhas.join('\n')||'Nada ainda.')})})}
+  $('bResumo').addEventListener('click',resumo);
+  var s='';try{s=sessionStorage.getItem('rnAdm')||''}catch(e){}
+  if(s)entrar(s);
+}());
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Clube RedNos | Memória do Tigre</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#030407;color:#f2f2f2;font-family:Inter,system-ui,sans-serif}
+body{display:flex;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px 24px}
+.cx{width:min(100%,460px);position:relative}
+.topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.marca{font-weight:800;letter-spacing:.14em;font-size:18px;background:linear-gradient(110deg,#8b6420,#fff6c7,#d6a33d,#fff8d0,#8b6420);-webkit-background-clip:text;background-clip:text;color:transparent}
+.fechar{border:2px solid #000;background:#fff;color:#000;width:38px;height:38px;font-size:22px;font-weight:700;box-shadow:3px 3px 0 #000;cursor:pointer}
+h1{font-size:22px;margin:4px 0 6px}
+p{color:#c3c8d1;line-height:1.5;margin:6px 0}
+.card{background:#0d0f14;border:1px solid rgba(244,213,138,.25);border-radius:14px;padding:16px;margin:12px 0}
+label{display:block;font-size:13px;color:#c3c8d1;margin:10px 0 4px}
+input{width:100%;min-height:44px;border:1px solid rgba(244,213,138,.45);border-radius:10px;background:#151515;color:#fff;font-size:16px;padding:0 12px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin-top:14px;border:0;border-radius:10px;background:linear-gradient(110deg,#d6a33d,#fff1b8,#d6a33d);color:#140d02;font-weight:800;font-size:16px;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.5;cursor:default}
+.btn2{background:#151515;color:#f4d58a;border:1px solid rgba(244,213,138,.55)}
+.erro{color:#ff8a80;min-height:20px;font-size:14px;margin-top:8px}
+.saldo{font-size:40px;font-weight:800;color:#f4d58a;line-height:1}
+.tab{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.tab td{padding:7px 4px;border-bottom:1px solid #1d2028}.tab td:last-child{text-align:right;color:#f4d58a;font-weight:700}
+.cupom{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #1d2028;font-size:14px}
+.cupom b{font-family:ui-monospace,monospace;letter-spacing:.05em}.cupom .s{color:#9aa0ab}.cupom .valido{color:#8be28b}
+.info{display:flex;justify-content:space-between;font-size:14px;color:#c3c8d1;margin:4px 0 10px}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.c{aspect-ratio:3/4;perspective:600px;border:0;padding:0;background:none;cursor:pointer}
+.c i{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d}
+.c.v i{transform:rotateY(180deg)}
+.c span{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.c .tr{background:linear-gradient(140deg,#2a1d05,#0d0f14 55%,#2a1d05);border:1px solid rgba(244,213,138,.5);color:#d6a33d;font-weight:800;font-size:20px}
+.c .fr{transform:rotateY(180deg);background:#f7f1de;border:2px solid #d6a33d;font-size:clamp(26px,9vw,40px)}
+.c.ok .fr{background:#fff6c7;box-shadow:0 0 14px rgba(244,213,138,.7)}
+.codigo{font:800 28px ui-monospace,monospace;letter-spacing:.08em;color:#f4d58a;text-align:center;padding:14px;border:2px dashed #d6a33d;border-radius:12px;margin:12px 0;user-select:all}
+.pe{font-size:12px;color:#7d8390;text-align:center;margin-top:14px}.pe a{color:#c9a55a}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="cx">
+  <div class="topo"><span class="marca">CLUBE REDNOS</span><button class="fechar" id="fechar" aria-label="Fechar">×</button></div>
+
+  <!-- 1. entrar -->
+  <section id="telaEntrar">
+    <h1>Memória do Tigre</h1>
+    <p>Cada compra vira pontos. Com os pontos você joga a memória do tigre e ganha um cupom de desconto. Quanto melhor você joga, maior o desconto.</p>
+    <form class="card" id="formEntrar">
+      <label for="pedido">Número do pedido</label>
+      <input id="pedido" autocomplete="off" inputmode="text" required>
+      <label for="celular">Celular com DDD (o mesmo do pedido)</label>
+      <input id="celular" type="tel" autocomplete="tel" inputmode="tel" placeholder="(11) 90000-0000" required>
+      <button class="btn" type="submit">Ver meus pontos</button>
+      <div class="erro" id="erroEntrar"></div>
+    </form>
+    <p style="font-size:13px">Ainda não tem pedido? Os pontos entram quando a gente confirma o pagamento da sua compra no WhatsApp.</p>
+  </section>
+
+  <!-- 2. conta -->
+  <section id="telaConta" hidden>
+    <div class="card">
+      <div class="info"><span>Seus pontos</span><span id="custoTxt"></span></div>
+      <div class="saldo" id="saldo">0</div>
+      <button class="btn" id="btnJogar">Jogar</button>
+      <div class="erro" id="erroConta"></div>
+    </div>
+    <div class="card">
+      <b>Prêmio pela sua jogada</b>
+      <p style="font-size:13px">Ache todos os pares. Conta 1 jogada a cada 2 cartas viradas. Sem sorteio: o prêmio depende só de você.</p>
+      <table class="tab" id="tabPremios"></table>
+    </div>
+    <div class="card" id="boxCupons" hidden><b>Seus cupons</b><div id="cupons"></div></div>
+  </section>
+
+  <!-- 3. jogo -->
+  <section id="telaJogo" hidden>
+    <div class="info"><span>Jogadas: <b id="jogadas">0</b></span><span id="faixa"></span></div>
+    <div class="grade" id="grade"></div>
+    <div class="erro" id="erroJogo"></div>
+  </section>
+
+  <!-- 4. fim -->
+  <section id="telaFim" hidden>
+    <div class="card" style="text-align:center">
+      <h1>Grrr... mandou bem!</h1>
+      <p id="fimTxt"></p>
+      <div class="codigo" id="codigo"></div>
+      <p style="font-size:13px" id="fimVence"></p>
+      <button class="btn btn2" id="btnCopiar">Copiar código</button>
+      <a class="btn" id="btnWhats" target="_blank" rel="noopener">Usar no WhatsApp</a>
+      <button class="btn btn2" id="btnVoltar">Voltar pros meus pontos</button>
+    </div>
+  </section>
+
+  <div class="pe">Pontos não valem dinheiro e não podem ser sacados nem vendidos. <a href="/clube/regulamento.html" target="_blank" rel="noopener">Regulamento do Clube RedNos</a></div>
+</div>
+
+<script>
+(function(){
+  // WHATS: número do WhatsApp da loja, só dígitos, com código do país e DDD (ex.: 5511900000000)
+  var API='/api/clube.php', WHATS='55DDDNUMERO';
+  var FIGURAS=['🐯','👑','🔥','⭐','⚡','💎','🌙','🖤'];
+  var $=function(id){return document.getElementById(id)};
+  var token='', regras=null, jogo=null, ocupado=false, aberta=null;
+  function guarda(k,v){try{v===null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}
+  function le(k){try{return sessionStorage.getItem(k)||''}catch(e){return ''}}
+  function api(d){
+    return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d),credentials:'same-origin'})
+      .then(function(r){return r.json().catch(function(){return {ok:false,erro:'O servidor não respondeu direito. Tente de novo.'}})})
+      .catch(function(){return {ok:false,erro:'Sem conexão. Confira a internet e tente de novo.'}});
+  }
+  function tela(id){['telaEntrar','telaConta','telaJogo','telaFim'].forEach(function(t){$(t).hidden=t!==id});window.scrollTo(0,0)}
+  function sair(r){if(r&&/sess/i.test(r.erro||'')){token='';guarda('rnClubeTk',null);tela('telaEntrar');$('erroEntrar').textContent=r.erro;return true}return false}
+
+  /* regras para a tabela de prêmios */
+  fetch(API+'?regras').then(function(r){return r.json()}).then(function(r){
+    if(!r.ok)return;regras=r.regras;
+    $('custoTxt').textContent='cada partida: '+regras.custo_jogada+' pontos';
+    $('btnJogar').textContent='Jogar ('+regras.custo_jogada+' pontos)';
+    var h='',ant=regras.pares;
+    regras.premios.forEach(function(p,i){
+      var t=i===regras.premios.length-1?'mais de '+regras.premios[i-1].ate+' jogadas':(i===0?'até '+p.ate+' jogadas':(regras.premios[i-1].ate+1)+' a '+p.ate+' jogadas');
+      h+='<tr><td>'+t+'</td><td>'+p.nome+'</td></tr>';
+    });
+    $('tabPremios').innerHTML=h;
+  }).catch(function(){});
+  function faixa(n){if(!regras)return '';for(var i=0;i<regras.premios.length;i++)if(n<=regras.premios[i].ate)return 'valendo '+regras.premios[i].nome;return ''}
+
+  function mostraConta(r){
+    $('saldo').textContent=r.saldo;
+    var l=r.cupons||[];$('boxCupons').hidden=!l.length;
+    $('cupons').innerHTML=l.map(function(c){return '<div class="cupom"><span><b>'+c.codigo+'</b><br><span class="s">'+c.premio+' · vence '+c.vence+'</span></span><span class="'+c.situacao+'">'+({valido:'válido',usado:'usado',vencido:'vencido'}[c.situacao]||c.situacao)+'</span></div>'}).join('');
+    $('erroConta').textContent='';
+    tela('telaConta');
+  }
+
+  $('formEntrar').addEventListener('submit',function(e){
+    e.preventDefault();if(ocupado)return;ocupado=true;$('erroEntrar').textContent='';
+    api({acao:'entrar',pedido:$('pedido').value,celular:$('celular').value}).then(function(r){
+      ocupado=false;
+      if(!r.ok){$('erroEntrar').textContent=r.erro;return}
+      token=r.token;guarda('rnClubeTk',token);
+      if(r.jogo){comeca(r.jogo);return}
+      mostraConta(r);
+    });
+  });
+
+  $('btnJogar').addEventListener('click',function(){
+    if(ocupado)return;ocupado=true;$('btnJogar').disabled=true;
+    api({acao:'jogar',token:token}).then(function(r){
+      ocupado=false;$('btnJogar').disabled=false;
+      if(sair(r))return;
+      if(!r.ok){$('erroConta').textContent=r.erro;return}
+      $('saldo').textContent=r.saldo;comeca(r.jogo);
+    });
+  });
+
+  function comeca(j){
+    jogo=j;aberta=null;var g=$('grade');g.innerHTML='';
+    for(var i=0;i<j.cartas;i++){
+      var b=document.createElement('button');b.className='c';b.type='button';b.dataset.i=i;b.setAttribute('aria-label','Carta '+(i+1));
+      b.innerHTML='<i><span class="tr">R</span><span class="fr"></span></i>';
+      var f=j.achados[String(i)];if(f!==undefined){b.classList.add('v','ok');b.querySelector('.fr').textContent=FIGURAS[f]}
+      b.addEventListener('click',virar);g.appendChild(b);
+    }
+    $('jogadas').textContent=j.jogadas;$('faixa').textContent=faixa(j.jogadas+1);$('erroJogo').textContent='';
+    tela('telaJogo');
+  }
+  function carta(i){return $('grade').children[i]}
+  function mostra(i,f){var c=carta(i);c.querySelector('.fr').textContent=FIGURAS[f];c.classList.add('v')}
+
+  function virar(e){
+    var b=e.currentTarget,i=+b.dataset.i;
+    if(ocupado||b.classList.contains('v'))return;
+    ocupado=true;
+    api({acao:'virar',token:token,jogo:jogo.id,carta:i}).then(function(r){
+      if(sair(r)){ocupado=false;return}
+      if(!r.ok){ocupado=false;$('erroJogo').textContent=r.erro;return}
+      mostra(i,r.face);
+      if(r.outra===undefined){aberta=i;ocupado=false;return}
+      aberta=null;$('jogadas').textContent=r.jogadas;$('faixa').textContent=faixa(r.jogadas+1);
+      if(r.par){carta(i).classList.add('ok');carta(r.outra).classList.add('ok');
+        if(r.fim){setTimeout(function(){fim(r.fim)},700)}else ocupado=false;return}
+      setTimeout(function(){carta(i).classList.remove('v');carta(r.outra).classList.remove('v');ocupado=false},900);
+    });
+  }
+
+  function fim(f){
+    ocupado=false;
+    $('fimTxt').textContent='Você ganhou '+f.premio+'.';
+    $('codigo').textContent=f.codigo;
+    $('fimVence').textContent='Válido até '+f.vence+'. Mande o código no WhatsApp quando for fazer o próximo pedido.';
+    $('btnWhats').href='https://wa.me/'+WHATS+'?text='+encodeURIComponent('Oi! Quero usar meu cupom do Clube RedNos: '+f.codigo);
+    tela('telaFim');
+  }
+  $('btnCopiar').addEventListener('click',function(){
+    var t=$('codigo').textContent,b=this;
+    try{navigator.clipboard.writeText(t).then(function(){b.textContent='Copiado!'})}catch(e){}
+  });
+  $('btnVoltar').addEventListener('click',function(){
+    $('btnCopiar').textContent='Copiar código';
+    api({acao:'conta',token:token}).then(function(r){if(sair(r))return;if(r.ok)mostraConta(r)});
+  });
+  $('fechar').addEventListener('click',function(){
+    if(window.parent!==window){try{window.parent.postMessage('rn-clube-fechar',location.origin)}catch(e){}}
+    else location.href='/';
+  });
+
+  /* volta logado se a página recarregar */
+  token=le('rnClubeTk');
+  if(token)api({acao:'conta',token:token}).then(function(r){if(r.ok)mostraConta(r);else{token='';guarda('rnClubeTk',null)}});
+}());
+</script>
+</body>
+</html>
